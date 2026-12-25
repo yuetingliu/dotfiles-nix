@@ -1,0 +1,88 @@
+#!/bin/bash
+# Deliberately compatible with macOS /bin/bash (3.2).
+set -euo pipefail
+profile=$(cd "$(dirname "$0")" && pwd -P)
+config_home=${XDG_CONFIG_HOME:-"$HOME/.config"}
+case "$config_home" in /*) ;; *) echo 'XDG_CONFIG_HOME must be absolute.' >&2; exit 1 ;; esac
+names=(ghostty fish tmux nvim doom)
+sources=()
+targets=()
+for name in "${names[@]}"; do
+  sources+=("$profile/config/$name")
+  targets+=("$config_home/$name")
+done
+fail() { echo "$*" >&2; exit 1; }
+owned() { [[ -L "$1" && $(readlink "$1") == "$2" ]]; }
+# Do not follow an existing symlinked config parent into another managed tree.
+check_parents() {
+  local parent="$config_home"
+  while [[ "$parent" != / ]]; do
+    [[ ! -L "$parent" ]] || fail "Refusing symlinked config parent: $parent"
+    [[ ! -e "$parent" || -d "$parent" ]] || fail "Not a directory: $parent"
+    parent=$(dirname "$parent")
+  done
+}
+check_links() {
+  check_parents
+  local i
+  for i in "${!targets[@]}"; do
+    if [[ -e "${targets[$i]}" || -L "${targets[$i]}" ]]; then
+      owned "${targets[$i]}" "${sources[$i]}" || fail "Existing configuration: ${targets[$i]} (move/review it yourself)"
+    fi
+  done
+  # These legacy locations take precedence or can cause ambiguous startup.
+  for legacy in "$HOME/.tmux.conf" "$HOME/.doom.d" "$HOME/.emacs" "$HOME/.emacs.el" "$HOME/.emacs.d"; do
+    [[ ! -e "$legacy" && ! -L "$legacy" ]] || fail "Review conflicting legacy configuration: $legacy"
+  done
+}
+case "${1:-plan}" in
+  plan)
+    printf 'Core packages: %s\nOptional groups: support, convenience\n' "$profile/Brewfile"
+    for i in "${!targets[@]}"; do
+      printf '%s -> %s\n' "${targets[$i]}" "${sources[$i]}"
+    done
+    ;;
+  check)
+    check_links
+    for tool in brew fish git rg fd fzf jq tmux nvim; do
+      if command -v "$tool" >/dev/null 2>&1; then
+        printf '%s: %s\n' "$tool" "$(command -v "$tool")"
+      else
+        printf '%s: missing\n' "$tool"
+      fi
+    done
+    echo 'Check Ghostty and Emacs.app separately; no installation performed.'
+    ;;
+  install)
+    [[ $(uname -s) == Darwin && $(uname -m) == arm64 ]] || fail 'Installation requires Apple Silicon macOS.'
+    command -v brew >/dev/null 2>&1 || fail 'Install approved Homebrew separately first.'
+    [[ $(brew --prefix) == /opt/homebrew ]] || fail 'Expected Homebrew at /opt/homebrew.'
+    case "${2:-core}" in
+      core) brewfile="$profile/Brewfile" ;;
+      support|convenience) brewfile="$profile/Brewfile.$2" ;;
+      *) fail 'Package group must be core, support or convenience.' ;;
+    esac
+    HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_BUNDLE_NO_UPGRADE=1 \
+      brew bundle install --no-upgrade --file="$brewfile"
+    ;;
+  link)
+    check_links
+    mkdir -p "$config_home"
+    for i in "${!targets[@]}"; do
+      if ! owned "${targets[$i]}" "${sources[$i]}"; then
+        ln -s "${sources[$i]}" "${targets[$i]}"
+      fi
+    done
+    echo 'Linked work configuration. No packages installed or applications started.'
+    ;;
+  unlink)
+    check_parents
+    for i in "${!targets[@]}"; do
+      if owned "${targets[$i]}" "${sources[$i]}"; then
+        rm "${targets[$i]}"
+      fi
+    done
+    echo 'Removed matching profile links only; packages and application data preserved.'
+    ;;
+  *) fail 'Usage: setup {plan|check|install [core|support|convenience]|link|unlink}' ;;
+esac

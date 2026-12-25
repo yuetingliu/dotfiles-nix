@@ -1,0 +1,14 @@
+# Apple Silicon macOS. No services; no automatic upgrades.
+tap "d12frosted/emacs-plus"
+
+brew "fish"
+brew "git"
+brew "ripgrep"
+brew "fd"
+brew "fzf"
+brew "jq"
+brew "tmux"
+brew "neovim"
+
+cask "ghostty"
+cask "emacs-plus-app"

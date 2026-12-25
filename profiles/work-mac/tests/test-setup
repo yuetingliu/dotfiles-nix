@@ -1,0 +1,56 @@
+#!/bin/bash
+# Filesystem tests only; never installs packages or changes the real home.
+set -euo pipefail
+profile=$(cd "$(dirname "$0")/.." && pwd -P)
+tmp=$(mktemp -d)
+tmp=$(cd "$tmp" && pwd -P)
+trap 'rm -rf "$tmp"' EXIT
+export HOME="$tmp/home"
+export XDG_CONFIG_HOME="$HOME/.config"
+mkdir -p "$HOME"
+run() { "$profile/setup" "$@"; }
+expect_failure() {
+  if run "$@" >"$tmp/error" 2>&1; then
+    echo "Expected failure: $*" >&2
+    exit 1
+  fi
+}
+run plan
+run link
+run link
+for name in ghostty fish tmux nvim doom; do
+  [[ $(readlink "$XDG_CONFIG_HOME/$name") == "$profile/config/$name" ]]
+done
+run unlink
+run unlink
+[[ ! -e "$XDG_CONFIG_HOME/fish" ]]
+
+# Conflict preflight must not create even the earlier Ghostty link.
+mkdir -p "$XDG_CONFIG_HOME/fish"
+expect_failure link
+[[ ! -L "$XDG_CONFIG_HOME/ghostty" ]]
+run unlink
+[[ -d "$XDG_CONFIG_HOME/fish" ]]
+rmdir "$XDG_CONFIG_HOME/fish"
+
+# Preserve foreign and dangling links, and reject them on deployment.
+ln -s "$tmp/missing" "$XDG_CONFIG_HOME/nvim"
+expect_failure link
+run unlink
+[[ -L "$XDG_CONFIG_HOME/nvim" ]]
+rm "$XDG_CONFIG_HOME/nvim"
+
+touch "$HOME/.tmux.conf"
+expect_failure link
+[[ ! -L "$XDG_CONFIG_HOME/ghostty" ]]
+rm "$HOME/.tmux.conf"
+
+# Never follow a symlinked config parent into another managed tree.
+rmdir "$XDG_CONFIG_HOME"
+mkdir "$tmp/elsewhere"
+ln -s "$tmp/elsewhere" "$XDG_CONFIG_HOME"
+expect_failure link
+expect_failure unlink
+[[ ! -e "$tmp/elsewhere/ghostty" ]]
+
+echo 'Work-profile filesystem tests passed.'

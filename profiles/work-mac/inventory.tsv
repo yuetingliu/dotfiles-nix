@@ -1,0 +1,22 @@
+group	tool	upstream	declared_upstream_license	distribution	review_status
+core	fish	https://github.com/fish-shell/fish-shell	GPL-2.0-only (plus component licenses)	Homebrew core	Release/dependencies pending review
+core	git	https://git-scm.com	GPL-2.0-only	Homebrew core	Release/dependencies pending review
+core	ripgrep	https://github.com/BurntSushi/ripgrep	MIT OR Unlicense	Homebrew core	Release/dependencies pending review
+core	fd	https://github.com/sharkdp/fd	MIT OR Apache-2.0	Homebrew core	Release/dependencies pending review
+core	fzf	https://github.com/junegunn/fzf	MIT	Homebrew core	Release/dependencies pending review
+core	jq	https://github.com/jqlang/jq	MIT (plus component licenses)	Homebrew core	Release/dependencies pending review
+core	tmux	https://github.com/tmux/tmux	ISC (plus component licenses)	Homebrew core	Release/dependencies pending review
+core	neovim	https://github.com/neovim/neovim	Apache-2.0 AND Vim	Homebrew core	Release/dependencies pending review
+core	ghostty	https://github.com/ghostty-org/ghostty	MIT (plus component licenses)	Homebrew cask / upstream app	Release/dependencies pending review
+core	emacs-plus-app	https://github.com/d12frosted/homebrew-emacs-plus	Emacs GPL-3.0-or-later; review distribution additions	Third-party d12frosted/emacs-plus tap	Release/distribution/dependencies pending review
+editor	Doom Emacs	https://github.com/doomemacs/doomemacs	MIT; module packages separately licensed	Manual approved Git revision	Revision and module package review required
+support	shellcheck	https://github.com/koalaman/shellcheck	GPL-3.0-or-later	Homebrew core	Release/dependencies pending review
+support	shfmt	https://github.com/mvdan/sh	BSD-3-Clause	Homebrew core	Release/dependencies pending review
+support	stylua	https://github.com/JohnnyMorganz/StyLua	MPL-2.0	Homebrew core	Release/dependencies pending review
+convenience	starship	https://github.com/starship/starship	ISC	Homebrew core	Release/dependencies pending review
+convenience	zoxide	https://github.com/ajeetdsouza/zoxide	MIT	Homebrew core	Release/dependencies pending review
+convenience	bat	https://github.com/sharkdp/bat	MIT OR Apache-2.0	Homebrew core	Release/dependencies pending review
+convenience	eza	https://github.com/eza-community/eza	MIT	Homebrew core	Release/dependencies pending review
+convenience	btop	https://github.com/aristocratos/btop	Apache-2.0	Homebrew core	Release/dependencies pending review
+convenience	tree	https://oldmanprogrammer.net/source.php?dir=projects/tree	GPL-2.0-or-later	Homebrew core	Release/dependencies pending review
+convenience	font-iosevka	https://github.com/be5invis/Iosevka	OFL-1.1	Homebrew cask	Release review required

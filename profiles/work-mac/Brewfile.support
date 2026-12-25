@@ -1,0 +1,5 @@
+# Optional shell/Lua editing support. Add project languages deliberately.
+brew "shellcheck"
+brew "shfmt"
+brew "stylua"
+# No global Python/Node, language servers, TeX, PDF or vterm build chain by default.

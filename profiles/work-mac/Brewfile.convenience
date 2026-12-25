@@ -1,0 +1,8 @@
+# Optional; install separately from the core profile.
+brew "starship"
+brew "zoxide"
+brew "bat"
+brew "eza"
+brew "btop"
+brew "tree"
+cask "font-iosevka"

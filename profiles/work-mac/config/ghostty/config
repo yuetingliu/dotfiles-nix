@@ -1,0 +1,9 @@
+# Complete standalone baseline for approved Apple Silicon Homebrew installs.
+# Menlo ships with macOS; optionally install Iosevka and change this setting.
+font-family = Menlo
+font-size = 13
+command = /opt/homebrew/bin/fish
+shell-integration = fish
+background-opacity = 0.9
+background-blur = true
+# No remote SSH environment/terminfo installation is enabled here.

@@ -10,6 +10,13 @@ release. The flake lock file pins Nixpkgs, Home Manager, nix-darwin,
 nix-homebrew, and nix-flatpak. Bootstrap commands use those locked tools rather
 than unrelated global versions.
 
+## Corporate Mac (without Nix)
+
+The separate [work-mac profile](profiles/work-mac/README.md) uses approved
+Homebrew installations and static Ghostty, Fish, tmux, Neovim and Doom configs.
+Start there instead of the Nix bootstrap instructions below. Its package
+installation and reversible configuration linking are explicit, separate steps.
+
 ## Repository location
 
 Application configurations use editable out-of-store links and expect this
