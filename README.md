@@ -87,6 +87,20 @@ make rollback GEN=3 # Linux: activate generation 3
 make rollback       # macOS: roll back the nix-darwin system
 ```
 
+For fast-moving macOS apps, run `make apps-check` weekly or when you want a
+new feature. It refreshes Homebrew metadata and previews upgrades for Claude
+and ChatGPT, including releases normally left to their built-in updaters.
+Quit the apps you want to upgrade, then run `make apps-update`. To target a
+subset or other installed casks, use the same selection for both commands:
+
+```sh
+make apps-check APPS=claude
+make apps-update APPS=claude
+```
+
+Use `APPS="claude ghostty"` for multiple apps. Neither command changes
+`flake.lock` or activates Nix. Leave other apps on their normal update schedule.
+
 Run `make update` only when deliberately updating locked inputs. It checks and
 builds the updated configuration before activation; a failure leaves the new
 lock file for inspection but does not activate it. Review `flake.lock`

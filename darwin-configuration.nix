@@ -67,6 +67,7 @@
       "zoom"
       "bitwarden"
       "chatgpt"
+      "claude"
     ];
     onActivation = {
       # Regular activation installs missing declarations but does not refresh

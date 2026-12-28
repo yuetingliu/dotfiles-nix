@@ -22,6 +22,16 @@ apply-linux:
 apply-mac:
 	sudo nix run .#darwin-rebuild -- switch --flake $(MAC_FLAKE)
 
+# Frequently updated desktop apps; override with e.g. APPS=claude.
+APPS ?= claude chatgpt
+
+.PHONY: apps-check apps-update
+apps-check apps-update:
+	@test "$$(uname -s)" = Darwin || { echo 'Requires macOS'; exit 1; }
+	@test -n "$(strip $(APPS))" || { echo 'Specify at least one cask in APPS'; exit 1; }
+	brew update
+	HOMEBREW_NO_AUTO_UPDATE=1 brew upgrade --cask --greedy-auto-updates $(if $(filter apps-check,$@),--dry-run) $(APPS)
+
 update:
 	nix flake update
 	$(MAKE) check
