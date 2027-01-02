@@ -7,6 +7,7 @@
     # Core CLI Utilities (essentials)
     ############################################################
     git
+    gh
     curl
     wget
     unzip
